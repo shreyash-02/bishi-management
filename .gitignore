@@ -1,0 +1,14 @@
+# IntelliJ
+**/.idea/
+**/*.iml
+
+# Maven
+**/target/
+
+# Local configuration
+**/src/main/resources/application.properties
+**/.env
+**/.env.*
+
+# Logs
+*.log
