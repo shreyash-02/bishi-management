@@ -30,7 +30,7 @@ public class SecurityConfig {
     private String secret;
 
     private SecretKey secretKey() {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return new SecretKeySpec(java.util.Base64.getDecoder().decode(secret), "HmacSHA256");
     }
 
     @Bean

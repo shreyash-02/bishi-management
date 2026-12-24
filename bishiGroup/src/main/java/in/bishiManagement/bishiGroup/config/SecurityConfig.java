@@ -1,6 +1,5 @@
 package in.bishiManagement.bishiGroup.config;
 
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -13,15 +12,12 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -33,7 +29,7 @@ public class SecurityConfig {
     private String secret;
 
     private SecretKey secretKey() {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return new SecretKeySpec(java.util.Base64.getDecoder().decode(secret), "HmacSHA256");
     }
 
     @Bean
@@ -44,7 +40,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/dev/**").permitAll()
+//                        .requestMatchers("/dev/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/bishi-groups/**")
                         .hasAnyRole("SUPER_ADMIN", "ADMIN", "ORGANIZER")
                         .requestMatchers("/api/bishi-groups/**")
@@ -77,10 +73,10 @@ public class SecurityConfig {
         return NimbusJwtDecoder.withSecretKey(secretKey()).macAlgorithm(MacAlgorithm.HS256).build();
     }
 
-    @Bean
-    public JwtEncoder jwtEncoder() {   // used only by the dev token endpoint
-        return new NimbusJwtEncoder(new ImmutableSecret<>(secretKey()));
-    }
+//    @Bean
+//    public JwtEncoder jwtEncoder() {   // used only by the dev token endpoint
+//        return new NimbusJwtEncoder(new ImmutableSecret<>(secretKey()));
+//    }
 
     private void writeError(HttpServletResponse res, int status, String message, String path) throws java.io.IOException {
         res.setStatus(status);
